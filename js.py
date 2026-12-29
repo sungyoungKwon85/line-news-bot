@@ -14,7 +14,7 @@ LINE_TOKEN = os.environ.get('JS_LINE_TOKEN')
 LINE_USER_ID = os.environ.get('JS_USER_ID')
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY')
 
-# (선택) 봇 관리자 채널. 값이 있으면 소스가 며칠째 죽어 있을 때와 매주 월요일에 점검 메시지를 보냅니다.
+# (선택) 봇 관리자 채널. 값이 있으면 소스가 며칠째 죽어 있을 때와 매주 첫 실행 때(보통 월요일) 점검 메시지를 보냅니다.
 # 비워 두면 알림 없이 Actions 로그에만 남습니다.
 ADMIN_LINE_TOKEN = os.environ.get('LINE_TOKEN')
 ADMIN_LINE_USER_ID = os.environ.get('LINE_USER_ID')
@@ -249,7 +249,7 @@ def save_state(state):
         json.dump(state, f, ensure_ascii=False, indent=2)
 
 
-def build_admin_report(today, first_run_today, failures, streaks, week_sent, total):
+def build_admin_report(first_run_today, weekly_due, failures, streaks, week_sent, total):
     """관리자에게 보낼 점검 메시지. 보낼 내용이 없으면 None."""
     if not first_run_today:
         return None
@@ -260,11 +260,11 @@ def build_admin_report(today, first_run_today, failures, streaks, week_sent, tot
         lines.append(f"⚠️ 아내 봇: {FAIL_ALERT_DAYS}일째 수신 실패")
         lines += [f"- {name}: {failures[name]}" for name in newly_broken]
 
-    if today.weekday() == 0:  # 월요일
+    if weekly_due:
         broken = {name: days for name, days in streaks.items() if days >= FAIL_ALERT_DAYS}
         if lines:
             lines.append("")
-        lines.append(f"📋 아내 봇 주간 점검: 지난 7일 {week_sent}건 발송, "
+        lines.append(f"📋 아내 봇 주간 점검: 지난 점검 이후 {week_sent}건 발송, "
                      f"소스 {total - len(broken)}/{total}개 정상")
         lines += [f"- {name}: {days}일째 실패" for name, days in broken.items()]
 
@@ -281,6 +281,13 @@ def main():
 
     today = datetime.now(KST).date()
     first_run_today = meta.get('last_run') != today.isoformat()
+
+    # 주간 점검은 '그 주의 첫 실행' 때 보냅니다. 보통 월요일이지만, GitHub 예약 실행이 밀려
+    # 월요일 실행이 자정을 넘기거나 빠져도 다음 실행에서 보내도록 요일 대신 주차로 판단합니다.
+    iso = today.isocalendar()
+    week_id = f"{iso[0]}-W{iso[1]:02d}"
+    last_weekly = meta.get('last_weekly')
+    weekly_due = first_run_today and last_weekly is not None and last_weekly != week_id
 
     # 매일 시작 위치를 한 칸씩 옮겨, 하루 한도 때문에 특정 소스만 계속 밀리는 일을 막습니다.
     names = list(FEEDS)
@@ -333,16 +340,19 @@ def main():
                 streaks.pop(name, None)
     week_sent += sent
 
-    report = build_admin_report(today, first_run_today, failures, streaks, week_sent, len(FEEDS))
+    report = build_admin_report(first_run_today, weekly_due, failures, streaks, week_sent, len(FEEDS))
     if report:
         print(report)
         if ADMIN_LINE_TOKEN and ADMIN_LINE_USER_ID:
             send_line_message(report, ADMIN_LINE_TOKEN, ADMIN_LINE_USER_ID)
-    if first_run_today and today.weekday() == 0:
+    if weekly_due:
         week_sent = 0
+    if weekly_due or last_weekly is None:
+        last_weekly = week_id
 
     state[META_KEY] = {
         "last_run": today.isoformat(),
+        "last_weekly": last_weekly,
         "week_sent": week_sent,
         "fail_streak": streaks,
     }
