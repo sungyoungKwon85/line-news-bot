@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      
+
     steps:
       - uses: actions/checkout@v4
 
@@ -19,40 +19,30 @@ jobs:
           python-version: '3.11'
 
       - name: 필요 라이브러리 설치 (최신 구글 LLM 포함)
-        run: pip install requests beautifulsoup4 lxml google-genai urllib3 yfinance pandas
+        run: pip install requests beautifulsoup4 lxml google-genai urllib3
 
       - name: "[아내] 인지언어학 연구 뉴스 봇 실행!"
-        env: 
+        env:
           JS_LINE_TOKEN: ${{ secrets.JS_LINE_TOKEN }}
           JS_USER_ID: ${{ secrets.JS_USER_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # [남편] 아내 봇 점검 알림용 채널.
+          # 소스가 3일 연속 실패했을 때 한 번, 그리고 매주 월요일에 한 줄 요약이 옵니다.
+          # 이 두 줄을 지우면 알림 없이 로그에만 남습니다.
+          LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          # 하루 최대 발송 건수 (기본 4). 바꾸려면 아래 줄의 주석을 풀고 숫자를 고치세요.
+          # JS_MAX_PER_RUN: "4"
         run: python js.py
 
-      - name: "[남편] 아침 브리핑 실행!"
-        env: 
-          LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
-          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python dividend_bot.py
-
-      - name: "[남편] 백엔드 IT 뉴스 봇 실행!"
-        env: 
-          LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
-          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python main.py
-
-      - name: 업데이트 기록 저장 (두 파일 모두)
+      - name: 업데이트 기록 저장
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          
-          # 남편 기록 파일 반영
-          git add last_posts.json || echo "No main file to add"
-          
+
           # 아내 기록 파일 반영
           git add last_posts_js.json || echo "No wife file to add"
-          
+
           # 변경사항 커밋 및 푸시
           git commit -m "Update daily news records" || echo "No changes to commit"
           git push || echo "No changes to push"
