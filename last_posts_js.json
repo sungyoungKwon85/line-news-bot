@@ -6,19 +6,20 @@
   "Language Log (펜실베니아대)": "https://languagelog.ldc.upenn.edu/nll/?p=74779&utm_source=rss&utm_medium=rss&utm_campaign=metaphors-of-the-week",
   "All Things Linguistic": "https://allthingslinguistic.com/post/836291960056709120",
   "Language Learning (Wiley)": "https://onlinelibrary.wiley.com/doi/10.1111/lang.70076?af=R",
-  "The Modern Language Journal (Wiley)": "https://onlinelibrary.wiley.com/doi/10.1111/modl.70112?af=R",
+  "The Modern Language Journal (Wiley)": "https://doi.org/10.1111/modl.70114",
   "Cognitive Science (Wiley)": "https://onlinelibrary.wiley.com/doi/10.1111/cogs.70298?af=R",
   "Applied Linguistics (Oxford)": "https://doi.org/10.1093/applin/amag127",
   "Applied Psycholinguistics (Cambridge)": "https://doi.org/10.1017/s0142716426101180",
   "_meta": {
-    "last_run": "2026-12-31",
+    "last_run": "2027-01-01",
     "last_weekly": "2026-W53",
-    "week_sent": 12,
+    "week_sent": 16,
     "fail_streak": {}
   },
-  "Journal of Memory and Language (Elsevier)": "https://doi.org/10.1016/j.jml.2026.104831",
+  "Journal of Memory and Language (Elsevier)": "https://doi.org/10.1016/j.jml.2026.104842",
   "MDPI Languages": "https://doi.org/10.3390/languages0004601075",
   "Open Linguistics (De Gruyter)": "https://doi.org/10.1515/opli-2025-0111",
-  "Frontiers in Psychology (언어심리 섹션)": "https://www.frontiersin.org/articles/10.3389/fpsyg.2026.2015519",
-  "Studies in Second Language Acquisition (Cambridge)": "https://doi.org/10.1017/s0272263126102137"
+  "Frontiers in Psychology (언어심리 섹션)": "https://www.frontiersin.org/articles/10.3389/fpsyg.2026.2010311",
+  "Studies in Second Language Acquisition (Cambridge)": "https://doi.org/10.1017/s0272263126102137",
+  "Bilingualism: Language and Cognition (Cambridge)": "https://doi.org/10.1017/s1366728926101795"
 }
